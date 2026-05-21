@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Portfolio Analysis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans p-6 md:p-12">
+
+    <div class="max-w-5xl mx-auto">
+        <h1 class="text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-emerald-400 mb-8 text-center">
+            Financial Portfolio Performance Analysis
+        </h1>
+        
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+            <div class="bg-slate-800 p-5 rounded-xl border border-slate-700">
+                <p class="text-slate-400 text-sm">Total Invested</p>
+                <p class="text-2xl font-bold text-blue-400">${{ summary.total_invested }}</p>
+            </div>
+            <div class="bg-slate-800 p-5 rounded-xl border border-slate-700">
+                <p class="text-slate-400 text-sm">Current Value</p>
+                <p class="text-2xl font-bold text-indigo-400">${{ summary.total_current_value }}</p>
+            </div>
+            <div class="bg-slate-800 p-5 rounded-xl border border-slate-700">
+                <p class="text-slate-400 text-sm">Total Profit / Loss</p>
+                <p class="text-2xl font-bold {% if summary.total_profit_loss >= 0 %}text-emerald-400{% else %}text-rose-400{% endif %}">
+                    ${{ summary.total_profit_loss }}
+                </p>
+            </div>
+            <div class="bg-slate-800 p-5 rounded-xl border border-slate-700">
+                <p class="text-slate-400 text-sm">Total ROI</p>
+                <p class="text-2xl font-bold {% if summary.total_roi >= 0 %}text-emerald-400{% else %}text-rose-400{% endif %}">
+                    {{ summary.total_roi }}%
+                </p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 h-fit">
+                <h2 class="text-xl font-bold mb-4 text-slate-200">Add Asset (Database Insert)</h2>
+                <form action="/add" method="POST" class="space-y-4">
+                    <div>
+                        <label class="block text-sm text-slate-400 mb-1">Asset Ticker (e.g., AAPL, BTC)</label>
+                        <input type="text" name="name" required class="w-full p-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-slate-400 mb-1">Quantity (Miqdar)</label>
+                        <input type="number" step="any" name="amount" required class="w-full p-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-slate-400 mb-1">Buy Price ($)</label>
+                        <input type="number" step="any" name="buy_price" required class="w-full p-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-slate-400 mb-1">Current Price ($)</label>
+                        <input type="number" step="any" name="current_price" required class="w-full p-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold p-3 rounded-lg transition duration-200">
+                        Save to Database
+                    </button>
+                </form>
+                <a href="/clear" class="block text-center text-sm text-rose-400 hover:underline mt-4">Clear Database (Bazanı Sıfırla)</a>
+            </div>
+
+            <div class="lg:col-span-2 bg-slate-800 p-6 rounded-xl border border-slate-700 overflow-x-auto">
+                <h2 class="text-xl font-bold mb-4 text-slate-200">Database Records (SQL Table)</h2>
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-700 text-slate-400 text-sm">
+                            <th class="pb-3 font-semibold">Asset</th>
+                            <th class="pb-3 font-semibold">Qty</th>
+                            <th class="pb-3 font-semibold">Buy / Current</th>
+                            <th class="pb-3 font-semibold">Invested</th>
+                            <th class="pb-3 font-semibold">Profit/Loss</th>
+                            <th class="pb-3 font-semibold">ROI</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-700/50 text-sm">
+                        {% if assets %}
+                            {% for asset in assets %}
+                            <tr class="hover:bg-slate-700/30 transition">
+                                <td class="py-3 font-bold text-blue-400">{{ asset.name }}</td>
+                                <td class="py-3 text-slate-300">{{ asset.amount }}</td>
+                                <td class="py-3 text-slate-400">${{ asset.buy_price }} / ${{ asset.current_price }}</td>
+                                <td class="py-3 text-slate-300">${{ asset.invested }}</td>
+                                <td class="py-3 font-medium {% if asset.profit_loss >= 0 %}text-emerald-400{% else %}text-rose-400{% endif %}">
+                                    ${{ asset.profit_loss }}
+                                </td>
+                                <td class="py-3 font-medium {% if asset.roi >= 0 %}text-emerald-400{% else %}text-rose-400{% endif %}">
+                                    {{ asset.roi }}%
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="6" class="py-8 text-center text-slate-500 italic">Database is empty. Add assets on the left.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
